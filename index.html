@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="description" content="VéloStock – Trouvez vos pièces de vélo rapidement" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VéloStock" />
+  <title>VéloStock</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-inner">
+        <div class="logo" onclick="resetApp()">
+          <span class="logo-icon">⚙</span>
+          <span class="logo-text">Vélo<strong>Stock</strong></span>
+        </div>
+        <button class="btn-add" onclick="openAddModal()" title="Ajouter un produit">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero / Search bar -->
+    <section class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-content">
+        <p class="hero-label">VOTRE CATALOGUE PERSO</p>
+        <h1 class="hero-title">Trouvez la pièce<br><em>qu'il vous faut.</em></h1>
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Rechercher un produit…" oninput="applyFilters()" />
+          <button class="search-clear" id="clearSearch" onclick="clearSearch()" style="display:none">✕</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter bar -->
+    <nav class="filter-bar">
+      <div class="filter-bar-inner">
+        <div class="filter-group">
+          <label class="filter-label">Catégorie</label>
+          <div class="select-wrap">
+            <select id="filterCat" onchange="onCatChange()">
+              <option value="">Toutes</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Sous-catégorie</label>
+          <div class="select-wrap">
+            <select id="filterSub" onchange="applyFilters()">
+              <option value="">Toutes</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Taille</label>
+          <div class="select-wrap">
+            <select id="filterSize" onchange="applyFilters()">
+              <option value="">Toutes</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-reset" onclick="resetFilters()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>
+          Réinitialiser
+        </button>
+      </div>
+    </nav>
+
+    <!-- Results count -->
+    <div class="results-info" id="resultsInfo"></div>
+
+    <!-- Products grid -->
+    <main class="products-grid" id="productsGrid"></main>
+
+    <!-- Empty state -->
+    <div class="empty-state" id="emptyState" style="display:none">
+      <div class="empty-icon">🔍</div>
+      <p class="empty-title">Aucun produit trouvé</p>
+      <p class="empty-sub">Essayez d'autres filtres ou ajoutez un produit.</p>
+    </div>
+
+    <!-- Modal Ajouter -->
+    <div class="modal-overlay" id="addModal" onclick="closeModalOutside(event)">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>Nouveau produit</h2>
+          <button class="modal-close" onclick="closeAddModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="field-row">
+            <div class="field">
+              <label>Nom *</label>
+              <input type="text" id="f_nom" placeholder="Chambre à air 26" Presta" />
+            </div>
+          </div>
+          <div class="field-row two">
+            <div class="field">
+              <label>Catégorie *</label>
+              <input type="text" id="f_cat" placeholder="Roues" list="list_cat" />
+              <datalist id="list_cat"></datalist>
+            </div>
+            <div class="field">
+              <label>Sous-catégorie *</label>
+              <input type="text" id="f_sub" placeholder="Chambre à air" list="list_sub" />
+              <datalist id="list_sub"></datalist>
+            </div>
+          </div>
+          <div class="field-row two">
+            <div class="field">
+              <label>Marque</label>
+              <input type="text" id="f_marque" placeholder="Schwalbe" />
+            </div>
+            <div class="field">
+              <label>Taille</label>
+              <input type="text" id="f_taille" placeholder="26, 27.5, 29…" />
+            </div>
+          </div>
+          <div class="field-row two">
+            <div class="field">
+              <label>Magasin *</label>
+              <input type="text" id="f_magasin" placeholder="Alltricks" list="list_mag" />
+              <datalist id="list_mag"></datalist>
+            </div>
+            <div class="field">
+              <label>Prix (€)</label>
+              <input type="number" id="f_prix" placeholder="9.99" step="0.01" min="0" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Lien produit *</label>
+              <input type="url" id="f_lien" placeholder="https://…" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Image (URL)</label>
+              <input type="url" id="f_image" placeholder="https://…/image.jpg" />
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeAddModal()">Annuler</button>
+            <button class="btn-save" onclick="saveProduct()">Ajouter le produit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
